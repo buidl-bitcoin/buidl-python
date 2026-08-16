@@ -833,6 +833,13 @@ def op_checkmultisig(stack, tx_obj, input_index):
                 if point.verify(z, sig):
                     # break if so, this sig is valid!
                     break
+            else:
+                # exhausted every remaining pubkey without a match --
+                # this signature does not correspond to any of them,
+                # so the whole multisig check must fail. Without this,
+                # a signature that doesn't verify against any pubkey
+                # was silently treated as optional instead of invalid.
+                return False
         # if we made it this far, we have to add a 1 to the stack
         # use encode_num(1)
         stack.append(encode_num(1))
