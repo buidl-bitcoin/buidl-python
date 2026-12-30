@@ -2,7 +2,6 @@ import re
 
 from io import BytesIO
 
-from buidl.helper import int_to_big_endian
 
 BECH32_ALPHABET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 GEN = [0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3]
@@ -188,6 +187,9 @@ def encode_bech32_checksum(s, network="mainnet"):
 
 def decode_bech32(s):
     """Returns network, segwit version and the hash from the bech32 address"""
+    if s.isupper():
+        # BIP173 allows all uppercase, but not mixed case
+        s = s.lower()
     regtest_prefix = PREFIX["regtest"]
     if s.startswith(regtest_prefix):
         hrp, raw_data = regtest_prefix, s[5:]
@@ -203,13 +205,12 @@ def decode_bech32(s):
     verify_fnc = bech32_verify_checksum if version == 0 else bech32m_verify_checksum
     if not verify_fnc(hrp, data):
         raise ValueError(f"bad address: {s}")
-    number = 0
-    for digit in data[1:-6]:
-        number = (number << 5) + digit
-    num_bytes = (len(data) - 7) * 5 // 8
-    bits_to_ignore = (len(data) - 7) * 5 % 8
-    number >>= bits_to_ignore
-    hash = int_to_big_endian(number, num_bytes)
+    # this returns None if there are more than 4 padding bits or if any are not zero
+    raw_hash = convertbits(data[1:-6], 5, 8, pad=False)
+    if raw_hash is None:
+        raise ValueError(f"bad padding: {s}")
+    hash = bytes(raw_hash)
+    num_bytes = len(hash)
     if num_bytes < 2 or num_bytes > 40:
         raise ValueError(f"bytes out of range: {num_bytes}")
     return [network, version, hash]
