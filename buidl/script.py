@@ -605,6 +605,9 @@ class WitnessScript(Script):
 
 
 def address_to_script_pubkey(s):
+    if s.isupper() and s[:4] in ("BC1Q", "BC1P", "TB1Q", "TB1P", "BCRT"):
+        # BIP173 allows bech32 addresses that are all uppercase
+        s = s.lower()
     if s[:1] in ("1", "m", "n"):
         # p2pkh
         h160 = decode_base58(s)

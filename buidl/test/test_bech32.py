@@ -236,3 +236,24 @@ class Bech32ChecksumTest(TestCase):
         raw = bytes.fromhex("00140000000000000000000000000000000000000000")
         with self.assertRaises(ValueError):
             encode_bech32_checksum(raw, network="invalid")
+
+    def test_decode_invalid_padding(self):
+        # invalid test vectors from BIP173 and BIP350
+        tests = [
+            # non-zero padding
+            "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3pjxtptv",
+            "tb1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vpggkg4j",
+            # zero padding of more than 4 bits
+            "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7v07qwwzcrf",
+        ]
+        for address in tests:
+            with self.assertRaisesRegex(ValueError, "bad padding"):
+                decode_bech32(address)
+
+    def test_decode_uppercase(self):
+        # valid test vector from BIP173
+        address = "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"
+        self.assertEqual(decode_bech32(address), decode_bech32(address.lower()))
+        # mixed case is not valid
+        with self.assertRaises(ValueError):
+            decode_bech32(address[:-1] + "t")

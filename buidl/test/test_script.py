@@ -239,6 +239,16 @@ class AddressToScriptPubKey(TestCase):
             self.assertEqual(scriptpubkey_type, type(res))
             self.assertEqual(res.address(network=network), addr)
 
+    def test_address_to_script_pubkey_uppercase(self):
+        for address in (
+            "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4",
+            "BC1P0XLXVLHEMJA6C4DQV22UAPCTQUPFHLXM9H8Z3K2E72Q4K9HCZ7VQZK5JJ0",
+        ):
+            self.assertEqual(
+                address_to_script_pubkey(address),
+                address_to_script_pubkey(address.lower()),
+            )
+
     def test_address_to_script_pubkey_regtest(self):
         tests = (
             # regtest P2WPKH (bcrt1q..., length 44)
