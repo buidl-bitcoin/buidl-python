@@ -1187,7 +1187,9 @@ class PSBTIn:
                         )
         else:
             # non-witness input
-            if self.redeem_script:
+            # BIP174 allows a RedeemScript before there is a UTXO. There is no
+            # ScriptPubKey to compare it with in that case.
+            if self.redeem_script and script_pubkey is not None:
                 if not script_pubkey.is_p2sh():
                     raise ValueError("RedeemScript defined for non-p2sh ScriptPubKey")
                 # non-witness p2sh
